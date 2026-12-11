@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>TuneShelf</AssemblyName>
+    <RootNamespace>TuneShelf.Gui</RootNamespace>
+    <ApplicationIcon>Assets\TuneShelf.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.26.0</Version>
+    <Product>TuneShelf</Product>
+    <Description>音源タグ管理・自動整頓 (iPhone アートワーク対応)</Description>
+    <!-- WPF の Fluent テーマ (Windows 11 風) は試験的APIのため警告を抑制 -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\TuneShelf.Core.csproj" />
+    <Resource Include="Assets\TuneShelf.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="NAudio.Vorbis" Version="1.5.0" />
+  </ItemGroup>
+
+</Project>

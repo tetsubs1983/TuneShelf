@@ -1,0 +1,88 @@
+﻿<local:ToolWindow x:Class="TuneShelf.Gui.BulkEditWindow"
+        xmlns:local="clr-namespace:TuneShelf.Gui"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="まとめて編集" Width="1000" Height="760" MinWidth="760" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource ApplicationBackgroundBrush}">
+    <Grid Margin="16,12,16,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="IntroText" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+        <!-- アーティスト名の変更 (ツリーでアーティストを選んだとき) -->
+        <Border x:Name="ArtistPanel" Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,8" Visibility="Collapsed">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <CheckBox x:Name="CkArtistRename" VerticalAlignment="Center" Click="AnyChanged" />
+                    <TextBlock Text="アーティスト名を変更・まとめる" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock x:Name="ArtistFromText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                    <TextBlock Text="→" VerticalAlignment="Center" Margin="10,0" />
+                    <ComboBox x:Name="ArtistBox" Width="260" IsEditable="True" IsTextSearchEnabled="False" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="28,6,0,0"
+                           Text="アーティスト・アルバムアーティストのうち、名前がこれと同じものだけを置き換えます (ゲストの曲など、ほかのアーティスト名はそのまま)。表記ゆれ (大文字・小文字など) をまとめるときは ▼ から残す名前を選んでください。" />
+            </StackPanel>
+        </Border>
+
+        <!-- 項目ごとの一括変更 -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,0,8">
+            <StackPanel>
+                <TextBlock Text="チェックした項目を、対象の全曲で同じ値にします (入力するとチェックが入ります。空のままチェックすると空にします)" Style="{StaticResource Caption}" Margin="0,0,0,6" TextWrapping="Wrap" />
+                <Grid x:Name="FieldsGrid">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="230" />
+                    </Grid.ColumnDefinitions>
+                </Grid>
+                <WrapPanel Margin="0,8,0,0">
+                    <CheckBox x:Name="CkKeepFeat" Content="アーティスト名の「ft. 〇〇」「× 〇〇」以降は残す" Margin="0,0,24,0" Click="AnyChanged"
+                              ToolTip="例: 「A ft. B」のアーティストを「C」にすると「C ft. B」になります" />
+                    <CheckBox x:Name="CkClearSort" Content="名前を変えた曲の「読み (ソート用)」を空にする" IsChecked="True" Click="AnyChanged"
+                              ToolTip="古い名前の読みが残っていると、iPhone などで並び順がずれます" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="PreviewTitle" Grid.Row="3" Text="変更内容" FontWeight="SemiBold" Margin="2,2,0,6" />
+        <Border Grid.Row="4" Style="{StaticResource Card}" Padding="0">
+            <DataGrid x:Name="PreviewGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" BorderThickness="0" IsReadOnly="True"
+                      Background="Transparent" GridLinesVisibility="Horizontal" FontSize="12" RowHeight="26"
+                      HorizontalGridLinesBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                      EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="曲" Binding="{Binding Song}" Width="260" />
+                    <DataGridTextColumn Header="項目" Binding="{Binding Field}" Width="150" />
+                    <DataGridTextColumn Header="今の値" Binding="{Binding Old}" Width="*" />
+                    <DataGridTextColumn Header="→ 新しい値" Binding="{Binding New}" Width="*" FontWeight="SemiBold" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Grid Grid.Row="5" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="StatusText" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <TextBlock Text="反映の後" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox x:Name="AfterBox" Width="300" Margin="0,0,12,0">
+                    <ComboBoxItem Content="何もしない (確認して「保存」)" />
+                    <ComboBoxItem Content="すぐに保存する" />
+                    <ComboBoxItem Content="保存して、フォルダも仕訳し直す" />
+                </ComboBox>
+                <Button Content="キャンセル" Padding="18,6" Margin="0,0,8,0" IsCancel="True" />
+                <Button x:Name="OkButton" Content="反映" Padding="26,6" Click="Ok_Click" Style="{DynamicResource AccentButtonStyle}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</local:ToolWindow>

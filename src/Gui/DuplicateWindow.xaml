@@ -1,0 +1,123 @@
+<local:ToolWindow x:Class="TuneShelf.Gui.DuplicateWindow"
+        xmlns:local="clr-namespace:TuneShelf.Gui"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="重複を探す" Width="1240" Height="780" MinWidth="780" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource ApplicationBackgroundBrush}">
+    <local:ToolWindow.Resources>
+        <Style x:Key="CellText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </local:ToolWindow.Resources>
+    <Grid Margin="16,12,16,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="IntroText" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+        <Grid Grid.Row="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="220">
+                <TextBox x:Name="FilterBox" TextChanged="FilterBox_TextChanged" Padding="28,5,8,5" ToolTip="曲名・アーティスト・アルバム・ファイル名で絞り込み" />
+                <TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" Margin="10,0,0,0" IsHitTestVisible="False" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+            </Grid>
+            <WrapPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0">
+                <CheckBox x:Name="AudioBox" Content="音声データが同じファイル" Margin="0,0,14,0" Checked="Option_Changed" Unchecked="Option_Changed"
+                          ToolTip="タグだけ違うコピーや「曲名 (2).mp3」のような、音声部分がまったく同じファイルを探します。&#x0a;長さが同じファイルだけ中身を読んで比べます。" />
+                <CheckBox x:Name="TagsBox" Content="曲名・アーティスト・長さが同じ曲" Margin="0,0,14,0" Checked="Option_Changed" Unchecked="Option_Changed"
+                          ToolTip="MP3 と FLAC の両方がある、同じ曲を 2 回取り込んだ、などを探します (長さの差 2 秒まで)。&#x0a;Live・Remix・Instrumental などは曲名が違うので別の曲です。「- 2011 Remaster」などの表記は無視します。" />
+                <CheckBox x:Name="AcrossBox" Content="別のアルバムの同じ曲も (ベスト盤など)" Checked="Option_Changed" Unchecked="Option_Changed"
+                          ToolTip="オリジナルアルバムとベスト盤・コンピレーションの両方に入っている曲も表示します。&#x0a;アルバムをそろえておきたいことが多いので、最初はチェックしません。" />
+            </WrapPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <Button Content="おすすめを選ぶ" Padding="12,5" Margin="0,0,6,0" Click="SelectSuggested_Click"
+                        ToolTip="同じアルバム・同じフォルダの重複と「(2)」などの付いたコピーのうち、残すおすすめ以外を選ぶ" />
+                <Button Content="選択を解除" Padding="12,5" Click="SelectNone_Click" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
+            <DataGrid x:Name="Grid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column"
+                      BorderThickness="0" Background="Transparent" GridLinesVisibility="Horizontal" RowHeight="30" SelectionUnit="FullRow"
+                      HorizontalGridLinesBrush="{DynamicResource DividerStrokeColorDefaultBrush}" MouseDoubleClick="Grid_MouseDoubleClick"
+                      IsReadOnly="True" CanUserSortColumns="False" CanUserReorderColumns="False" CanUserResizeRows="False"
+                      EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                <!-- グループは WPF のグループ表示 (重い) を使わず、組ごとに背景を交互に変えて区切る -->
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Odd}" Value="True">
+                                <Setter Property="Background" Value="#2C808080" />
+                            </DataTrigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#40808080" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="移す" Width="46">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <!-- 1 回のクリックで切り替わるように、編集モードを使わない -->
+                                <CheckBox IsChecked="{Binding Include, UpdateSourceTrigger=PropertyChanged}" Focusable="False"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="0" Padding="0" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="" Binding="{Binding Mark}" IsReadOnly="True" Width="64" ElementStyle="{StaticResource CellText}" />
+                    <DataGridTextColumn Header="曲名" Binding="{Binding Title}" IsReadOnly="True" Width="190" ElementStyle="{StaticResource CellText}" />
+                    <DataGridTextColumn Header="アーティスト" Binding="{Binding Artist}" IsReadOnly="True" Width="150" ElementStyle="{StaticResource CellText}" />
+                    <DataGridTextColumn Header="アルバム" Binding="{Binding Album}" IsReadOnly="True" Width="170" ElementStyle="{StaticResource CellText}" />
+                    <DataGridTextColumn Header="形式" Binding="{Binding Quality}" IsReadOnly="True" Width="110" ElementStyle="{StaticResource CellText}" />
+                    <DataGridTextColumn Header="長さ" Binding="{Binding Length}" IsReadOnly="True" Width="56" ElementStyle="{StaticResource CellText}" />
+                    <DataGridTextColumn Header="判定" Binding="{Binding Reason}" IsReadOnly="True" Width="260">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+                                <Setter Property="ToolTip" Value="{Binding Reason}" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="ファイル (ダブルクリックでエクスプローラーに表示)" Binding="{Binding Path}" IsReadOnly="True" Width="*">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+                                <Setter Property="ToolTip" Value="{Binding Path}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="StatusText" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <TextBlock Text="チェックした曲を" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox x:Name="ActionBox" Width="300" Margin="0,0,12,0" SelectedIndex="0">
+                    <ComboBoxItem Content="「_未整理\重複」フォルダへ移す (元に戻せる)" />
+                    <ComboBoxItem Content="ごみ箱へ移す" />
+                </ComboBox>
+                <Button Content="閉じる" Padding="18,6" Margin="0,0,8,0" IsCancel="True" />
+                <Button x:Name="OkButton" Content="実行" Padding="26,6" Click="Ok_Click" Style="{DynamicResource AccentButtonStyle}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</local:ToolWindow>

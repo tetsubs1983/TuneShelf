@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Core/">
+    <Project Path="src/Core/TuneShelf.Core.csproj" />
+  </Folder>
+  <Folder Name="/src/Gui/">
+    <Project Path="src/Gui/TuneShelf.Gui.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/SmokeTest/SmokeTest.csproj" />
+  </Folder>
+</Solution>

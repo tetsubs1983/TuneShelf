@@ -1,0 +1,104 @@
+﻿<local:ToolWindow x:Class="TuneShelf.Gui.RecoverWindow"
+        xmlns:local="clr-namespace:TuneShelf.Gui"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="タグの復旧 (音声指紋・曲の長さ)" Width="1180" Height="720" MinWidth="820" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource ApplicationBackgroundBrush}">
+    <Grid Margin="16,12,16,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,10">
+            <TextBlock x:Name="IntroText" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <Border Style="{StaticResource Card}" Padding="10,8" Margin="0,0,0,8">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="AcoustID の API キー" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBox x:Name="KeyBox" Width="200" VerticalContentAlignment="Center" ToolTip="acoustid.org で無料で取得できる「アプリケーション API キー」" />
+                        <Button Content="無料で取得 (acoustid.org)..." Margin="8,0,0,0" Padding="10,4" Click="GetKey_Click" />
+                        <TextBlock x:Name="FfmpegText" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="14,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap"
+                               Text="音声指紋で曲を特定するには、AcoustID (音声指紋のオープンなデータベース。MusicBrainz と連携) の API キーが必要です。ページを開き、MusicBrainz などのアカウントでログインして「Register an application」でアプリ名 (例: TuneShelf) を登録すると表示されるキーを貼り付けてください。キーが無くても、重複の検出と、曲の長さでの CD の特定は使えます。" />
+                </StackPanel>
+            </Border>
+            <WrapPanel>
+                <CheckBox x:Name="CkDup" IsChecked="True" Margin="0,0,18,4" Content="同じ音声のファイル (重複) を見つける" />
+                <CheckBox x:Name="CkMoveDup" IsChecked="True" Margin="0,0,18,4" Content="重複は「_未整理\重複」へ移す (1 つだけ残す)" />
+                <CheckBox x:Name="CkDuration" IsChecked="True" Margin="0,0,18,4" Content="音声指紋で見つからない曲は、曲の長さで CD を特定" />
+                <CheckBox x:Name="CkArtwork" IsChecked="True" Margin="0,0,18,4" Content="アートワークも設定" />
+                <CheckBox x:Name="CkSort" IsChecked="True" Margin="0,0,18,4" Content="反映したら保存して「親ジャンル\サブジャンル\アーティスト\アルバム」に仕訳 (ファイル名も付け直す)" />
+                <CheckBox x:Name="CkRename" IsChecked="True" Margin="0,0,18,4" Content="仕訳しない場合も、保存してファイル名をタグから付け直す (フォルダはそのまま)" />
+            </WrapPanel>
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0">
+            <Grid>
+                <DataGrid x:Name="ResultGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" BorderThickness="0"
+                          Background="Transparent" GridLinesVisibility="Horizontal" FontSize="12" RowHeight="40" SelectionMode="Extended"
+                          HorizontalGridLinesBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+                    <DataGrid.Columns>
+                        <DataGridCheckBoxColumn Header="反映" Binding="{Binding Include, UpdateSourceTrigger=PropertyChanged}" Width="50" />
+                        <DataGridTemplateColumn Header="ファイル" Width="230" IsReadOnly="True" SortMemberPath="FileName">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel VerticalAlignment="Center" ToolTip="{Binding Path}">
+                                        <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                        <TextBlock Text="{Binding Folder}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="今のタグ" Width="*" IsReadOnly="True" SortMemberPath="CurrentLine1">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding CurrentLine1}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                        <TextBlock Text="{Binding CurrentLine2}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="→ 復旧後のタグ" Width="*" IsReadOnly="True" SortMemberPath="NewLine1">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding NewLine1}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding NewLine2}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="確からしさ" Binding="{Binding ConfidenceText}" Width="74" IsReadOnly="True" SortMemberPath="Confidence" />
+                        <DataGridTemplateColumn Header="状態" Width="230" IsReadOnly="True" SortMemberPath="Status">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" TextWrapping="Wrap" VerticalAlignment="Center" ToolTip="{Binding Status}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="StatusText" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                <ProgressBar x:Name="Progress" Height="4" Margin="0,6,20,0" Visibility="Collapsed" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Content="閉じる" Padding="18,6" Margin="0,0,8,0" IsCancel="True" />
+                <Button x:Name="StartButton" Content="調べる" Padding="18,6" Margin="0,0,8,0" Click="Start_Click" />
+                <Button x:Name="ApplyButton" Content="チェックした曲に反映" Padding="18,6" IsEnabled="False" Click="Apply_Click" Style="{DynamicResource AccentButtonStyle}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</local:ToolWindow>

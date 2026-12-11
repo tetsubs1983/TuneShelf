@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- アートワークの縮小・JPEG 再エンコードに WPF (WIC) のイメージング API を使う -->
+    <UseWPF>true</UseWPF>
+    <RootNamespace>TuneShelf.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Wikidata から取得した音楽ジャンルのつながり (SmokeTest の genre-snapshot オプションで作り直す) -->
+    <EmbeddedResource Include="Data\wikidata-genres.json.gz" LogicalName="TuneShelf.Core.wikidata-genres.json.gz" Condition="Exists('Data\wikidata-genres.json.gz')" />
+  </ItemGroup>
+
+</Project>

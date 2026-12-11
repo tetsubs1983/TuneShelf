@@ -1,0 +1,94 @@
+﻿<local:ToolWindow x:Class="TuneShelf.Gui.SettingsWindow"
+        xmlns:local="clr-namespace:TuneShelf.Gui"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="設定" Width="640" Height="680" MinWidth="520" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="CanResizeWithGrip"
+        Background="{DynamicResource ApplicationBackgroundBrush}">
+    <Grid Margin="16,12,16,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="タグの書き込み" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="MP3 の ID3 タグ" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <ComboBox x:Name="Id3Box" Width="300">
+                                <ComboBoxItem Content="ID3v2.3 (推奨: iPhone / iTunes / 車載機で確実)" />
+                                <ComboBoxItem Content="ID3v2.4 (最新、UTF-8)" />
+                            </ComboBox>
+                        </StackPanel>
+                        <CheckBox x:Name="CkRemoveV1" Content="古い ID3v1 タグを削除する (日本語が化ける原因になるため推奨)" Margin="0,8,0,0" />
+                        <CheckBox x:Name="CkTimestamp" Content="保存してもファイルの更新日時を変えない" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="アートワーク (iPhone 対応)" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+                        <CheckBox x:Name="CkAutoOpt" Content="設定する画像を自動で iPhone 向けに最適化する (RGB・ベースライン JPEG・サイズ調整)" />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="最大サイズ (長辺)" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <ComboBox x:Name="MaxPxBox" Width="110" IsEditable="True">
+                                <ComboBoxItem Content="600" />
+                                <ComboBoxItem Content="800" />
+                                <ComboBoxItem Content="1000" />
+                                <ComboBoxItem Content="1200" />
+                                <ComboBoxItem Content="1400" />
+                            </ComboBox>
+                            <TextBlock Text="px" VerticalAlignment="Center" Margin="6,0,20,0" />
+                            <TextBlock Text="JPEG 品質" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <ComboBox x:Name="QualityBox" Width="80" IsEditable="True">
+                                <ComboBoxItem Content="85" />
+                                <ComboBoxItem Content="90" />
+                                <ComboBoxItem Content="95" />
+                            </ComboBox>
+                        </StackPanel>
+                        <CheckBox x:Name="CkFolderImage" Content="自動補完で、アートワークのない曲にフォルダ内の cover.jpg / folder.jpg などを使う" Margin="0,8,0,0" />
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0"
+                                   Text="iPhone のミュージックでアートワークが出ない主な原因は、プログレッシブ JPEG・CMYK 画像・巨大な画像・複数枚の画像・アルバム内で曲ごとに画像やアルバムアーティストがばらばら、のいずれかです。TuneShelf は画像を 1 枚の表紙 (ベースライン JPEG) に統一し、「自動補完」でアルバム内をそろえます。" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="オンライン DB" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="iTunes Store の国" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <ComboBox x:Name="CountryBox" Width="80">
+                                <ComboBoxItem Content="JP" />
+                                <ComboBoxItem Content="US" />
+                                <ComboBoxItem Content="GB" />
+                                <ComboBoxItem Content="KR" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="CDDB (gnudb) のユーザー名" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBox x:Name="GnudbBox" Width="240" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0"
+                                   Text="gnudb.org は CDDB プロトコルの hello にユーザー名を送ります。gnudb の利用規約で登録済みメールアドレスが求められる場合はここに入力してください (既定は匿名の「user」)。" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="整理" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="コンピレーションのアルバムアーティスト名" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBox x:Name="VariousBox" Width="200" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="キャンセル" Padding="18,6" Margin="0,0,8,0" IsCancel="True" />
+            <Button Content="OK" Padding="26,6" Click="Ok_Click" IsDefault="True" Style="{DynamicResource AccentButtonStyle}" />
+        </StackPanel>
+    </Grid>
+</local:ToolWindow>

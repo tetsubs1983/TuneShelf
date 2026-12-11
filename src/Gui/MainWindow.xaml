@@ -1,0 +1,461 @@
+﻿<Window x:Class="TuneShelf.Gui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:TuneShelf.Gui"
+        Title="TuneShelf" Width="1400" Height="820" MinWidth="980" MinHeight="560"
+        WindowStartupLocation="CenterScreen" AllowDrop="True"
+        Icon="pack://application:,,,/Assets/TuneShelf.ico"
+        Background="{DynamicResource ApplicationBackgroundBrush}">
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="Taskbar" />
+    </Window.TaskbarItemInfo>
+
+    <Grid Margin="14,10,14,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ヘッダー + ツールバー -->
+        <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" Margin="0,0,18,0">
+                <Image Source="pack://application:,,,/Assets/TuneShelf.ico" Width="30" Height="30" Margin="0,0,10,0" />
+                <StackPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="TuneShelf" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock x:Name="VersionText" FontSize="12" Margin="6,0,0,3" VerticalAlignment="Bottom" Opacity="0.7" />
+                    </StackPanel>
+                    <TextBlock Text="音源タグ管理・自動整頓" Style="{StaticResource Caption}" />
+                </StackPanel>
+            </StackPanel>
+
+            <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                <Button x:Name="OpenButton" Style="{StaticResource ToolButton}" Click="Open_Click" ToolTip="音源フォルダを開く (Ctrl+O)。右クリックで最近使ったフォルダ">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE838;" Style="{StaticResource Glyph}" Margin="0,0,6,0" />
+                        <TextBlock Text="フォルダを開く" />
+                        <TextBlock Text="&#xE70D;" Style="{StaticResource Glyph}" FontSize="9" Margin="6,0,0,0" />
+                    </StackPanel>
+                    <Button.ContextMenu>
+                        <ContextMenu x:Name="RecentMenu" />
+                    </Button.ContextMenu>
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="AddFolder_Click" ToolTip="今の一覧にフォルダを追加で読み込む">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE710;" Style="{StaticResource Glyph}" Margin="0,0,6,0" />
+                        <TextBlock Text="追加" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="LibraryButton" Style="{StaticResource ToolButton}" Click="LibraryButton_Click"
+                        ToolTip="登録したフォルダ・ドライブ (次回起動時も自動で表示されます) の確認・解除・読み直し">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8F1;" Style="{StaticResource Glyph}" Margin="0,0,6,0" />
+                        <TextBlock x:Name="LibraryText" Text="ライブラリ" />
+                        <TextBlock Text="&#xE70D;" Style="{StaticResource Glyph}" FontSize="9" Margin="6,0,0,0" />
+                    </StackPanel>
+                    <Button.ContextMenu>
+                        <ContextMenu x:Name="LibraryMenu" />
+                    </Button.ContextMenu>
+                </Button>
+                <Button x:Name="SaveButton" Click="Save_Click" Margin="0,0,6,0" Padding="12,5" Style="{DynamicResource AccentButtonStyle}" ToolTip="変更したファイルにタグを書き込む (Ctrl+S)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE74E;" Style="{StaticResource Glyph}" Margin="0,0,6,0" />
+                        <TextBlock x:Name="SaveText" Text="保存" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="UndoButton" Style="{StaticResource ToolButton}" Click="Undo_Click" Padding="8,5" ToolTip="元に戻す (Ctrl+Z)">
+                    <TextBlock Text="&#xE7A7;" Style="{StaticResource Glyph}" />
+                </Button>
+                <Button x:Name="RedoButton" Style="{StaticResource ToolButton}" Click="Redo_Click" Padding="8,5" Margin="0,0,14,0" ToolTip="やり直す (Ctrl+Y)">
+                    <TextBlock Text="&#xE7A6;" Style="{StaticResource Glyph}" />
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="Lookup_Click" ToolTip="選択した曲 (アルバム) の情報を iTunes / MusicBrainz / CDDB(gnudb) から取得 (Ctrl+L)。複数アルバムを選択中、または何も選択していないときは、アルバムごとに一括取得">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" Margin="0,0,6,0" />
+                        <TextBlock Text="DBから取得" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="ArtworkSearch_Click" ToolTip="選択したアルバムのアートワークをネットで探す&#x0a;何も選んでいなければ、表示中のアルバムのうちアートワークのないものをまとめて探す">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xEB9F;" Style="{StaticResource Glyph}" Margin="0,0,6,0" />
+                        <TextBlock Text="アートワーク" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="AutoFix_Click" ToolTip="アルバム単位で アルバムアーティスト・トラック数・ディスク番号・年・ジャンル・アートワークを補完し、iPhone 向けにそろえる">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE945;" Style="{StaticResource Glyph}" Margin="0,0,6,0" />
+                        <TextBlock Text="自動補完" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="Organize_Click" ToolTip="タグに従ってフォルダとファイル名をきれいに整頓">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" Margin="0,0,6,0" />
+                        <TextBlock Text="整頓..." />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolButton}" Click="Rip_Click" ToolTip="光学ドライブの音楽 CD を取り込んで、ライブラリ (親ジャンル\サブジャンル\アーティスト\アルバム) に保存 (Ctrl+R)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE958;" Style="{StaticResource Glyph}" Margin="0,0,6,0" />
+                        <TextBlock Text="CD取り込み..." />
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Grid Width="220" Margin="0,0,6,0">
+                    <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged" VerticalContentAlignment="Center" Padding="28,5,8,5" ToolTip="曲名・アーティスト・アルバム・ジャンル・ファイル名で絞り込み (Ctrl+F)。空白で区切ると、すべての語を含む曲 (例: nujabes modal)。大文字・小文字、全角・半角、ひらがな・カタカナは区別しません。Esc で消去" />
+                    <TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" Margin="10,0,0,0" IsHitTestVisible="False" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                </Grid>
+                <Button Padding="8,5" Click="Settings_Click" ToolTip="設定">
+                    <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- 本体 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250" MinWidth="160" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="*" MinWidth="400" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="270" MinWidth="220" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ライブラリツリー -->
+            <Border Style="{StaticResource Card}" Padding="6,8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <ComboBox x:Name="TreeModeBox" Margin="2,0,2,6" SelectionChanged="TreeMode_Changed" DisplayMemberPath="Label" ToolTip="ライブラリの分類方法" />
+                    <TreeView x:Name="LibTree" Grid.Row="1" BorderThickness="0" Background="Transparent" SelectedItemChanged="LibTree_SelectedItemChanged">
+                        <TreeView.ContextMenu>
+                            <ContextMenu x:Name="TreeMenu" Opened="TreeMenu_Opened">
+                                <MenuItem x:Name="TreeEditMenu" Header="名前の変更・まとめて編集..." InputGestureText="F2" Click="TreeEdit_Click" />
+                                <MenuItem x:Name="TreeUnifyMenu" Header="アーティストごとにジャンルをそろえる..." Click="TreeUnifyGenres_Click" />
+                                <MenuItem x:Name="TreeDupMenu" Header="重複を探す..." Click="TreeFindDuplicates_Click" />
+                                <MenuItem x:Name="TreeArtMenu" Header="アートワークのないアルバムを探す..." Click="TreeFindMissingArtwork_Click" />
+                                <MenuItem x:Name="TreeClearMenu" Header="複数選択を解除" Click="TreeClearMulti_Click" />
+                                <Separator />
+                                <MenuItem Header="Ctrl+クリックで複数選択 / Shift+クリックで範囲選択" IsEnabled="False" />
+                            </ContextMenu>
+                        </TreeView.ContextMenu>
+                        <TreeView.ItemContainerStyle>
+                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                            </Style>
+                        </TreeView.ItemContainerStyle>
+                        <TreeView.ItemTemplate>
+                            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                <Border CornerRadius="4" Padding="3,1" Margin="-3,-1">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsMultiSelected}" Value="True">
+                                                    <Setter Property="Background" Value="#5060A5FA" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel Orientation="Horizontal" ToolTip="{Binding Warning}">
+                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource Glyph}" FontSize="13" Margin="0,0,7,0"
+                                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="170" />
+                                        <TextBlock Text="{Binding Count}" Style="{StaticResource Caption}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="&#xE7BA;" Style="{StaticResource Glyph}" FontSize="11" Margin="5,0,0,0" Foreground="#E0A000"
+                                                   Visibility="{Binding Warning, Converter={StaticResource NullToVis}}" />
+                                    </StackPanel>
+                                </Border>
+                            </HierarchicalDataTemplate>
+                        </TreeView.ItemTemplate>
+                    </TreeView>
+                </Grid>
+            </Border>
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent" />
+
+            <!-- 表計算グリッド -->
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+                <Grid>
+                    <DataGrid x:Name="TrackGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                              SelectionUnit="CellOrRowHeader" SelectionMode="Extended" HeadersVisibility="All"
+                              GridLinesVisibility="All" HorizontalGridLinesBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                              VerticalGridLinesBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                              RowHeaderWidth="14" FrozenColumnCount="2" CanUserReorderColumns="True" CanUserResizeColumns="True"
+                              EnableRowVirtualization="True" EnableColumnVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                              VirtualizingPanel.IsVirtualizingWhenGrouping="True" ClipboardCopyMode="None"
+                              BorderThickness="0" Background="Transparent" RowHeight="30" FontSize="13"
+                              PreviewKeyDown="Grid_PreviewKeyDown" SelectedCellsChanged="Grid_SelectedCellsChanged"
+                              Sorting="Grid_Sorting" BeginningEdit="Grid_BeginningEdit" CellEditEnding="Grid_CellEditEnding" PreviewMouseDoubleClick="Grid_PreviewMouseDoubleClick">
+                        <DataGrid.CellStyle>
+                            <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                <Setter Property="VerticalContentAlignment" Value="Center" />
+                                <Style.Triggers>
+                                    <DataTrigger Value="True">
+                                        <DataTrigger.Binding>
+                                            <MultiBinding Converter="{StaticResource CellDirty}">
+                                                <Binding RelativeSource="{RelativeSource Self}" />
+                                                <Binding Path="Version" />
+                                            </MultiBinding>
+                                        </DataTrigger.Binding>
+                                        <Setter Property="Background" Value="#4060A5FA" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.CellStyle>
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                                <EventSetter Event="ContextMenuOpening" Handler="ColumnHeader_ContextMenuOpening" />
+                                <Setter Property="ContextMenu">
+                                    <Setter.Value>
+                                        <ContextMenu />
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.ContextMenu>
+                            <ContextMenu x:Name="GridMenu" Opened="GridMenu_Opened">
+                                <MenuItem Header="コピー" InputGestureText="Ctrl+C" Click="Copy_Click" />
+                                <MenuItem Header="貼り付け" InputGestureText="Ctrl+V" Click="Paste_Click" />
+                                <MenuItem Header="クリア" InputGestureText="Delete" Click="Clear_Click" />
+                                <MenuItem Header="上の値で埋める (フィルダウン)" InputGestureText="Ctrl+D" Click="FillDown_Click" />
+                                <MenuItem Header="連番を振る" InputGestureText="Ctrl+Shift+N" Click="Numbering_Click" />
+                                <Separator />
+                                <MenuItem Header="選択した曲をまとめて編集 (アーティスト・アルバム・ジャンル…)..." InputGestureText="Ctrl+E" Click="BulkEdit_Click" />
+                                <MenuItem Header="ファイル名からタグを取得..." Click="FromFileName_Click" />
+                                <MenuItem Header="表記を整える (全角英数→半角・余分な空白)" Click="Tidy_Click" />
+                                <MenuItem Header="アルバムを自動補完" Click="AutoFix_Click" />
+                                <MenuItem Header="DB から取得..." InputGestureText="Ctrl+L" Click="Lookup_Click" />
+                                <MenuItem Header="タグの復旧 (音声指紋・曲の長さ・重複)..." Click="Recover_Click" />
+                                <MenuItem Header="ファイル名の復旧 (タグから付け直す)..." Click="Rename_Click" />
+                                <Separator />
+                                <MenuItem x:Name="PlayMenu" Header="再生" InputGestureText="Space" Click="Play_Click" />
+                                <MenuItem Header="エクスプローラーで表示" Click="Reveal_Click" />
+                                <MenuItem Header="未保存の変更を取り消す" Click="Revert_Click" />
+                                <MenuItem Header="一覧から外す" Click="RemoveRows_Click" />
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="" Width="30" CanUserResize="False" SortMemberPath="HasIssues" IsReadOnly="True">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StatusGlyph}" HorizontalAlignment="Center" ToolTip="{Binding StatusTip}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+                                                    <Setter Property="Foreground" Value="#22A355" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasIssues}" Value="True">
+                                                            <Setter Property="Foreground" Value="#E0A000" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsDirty}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="画像" Width="38" SortMemberPath="ArtworkSortKey" IsReadOnly="True">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Image Source="{Binding Thumbnail}" Width="26" Height="26" Stretch="UniformToFill" ToolTip="{Binding ArtworkSummary}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="#" Binding="{Binding Track}" SortMemberPath="TrackNo" Width="40" />
+                            <DataGridTextColumn Header="Disc" Binding="{Binding Disc}" SortMemberPath="DiscNo" Width="44" />
+                            <DataGridTextColumn Header="タイトル" Binding="{Binding Title}" SortMemberPath="Title" Width="220" />
+                            <DataGridTextColumn Header="アーティスト" Binding="{Binding Artist}" SortMemberPath="Artist" Width="150" />
+                            <DataGridTextColumn Header="アルバムアーティスト" Binding="{Binding AlbumArtist}" SortMemberPath="AlbumArtist" Width="150" />
+                            <DataGridTextColumn Header="アルバム" Binding="{Binding Album}" SortMemberPath="Album" Width="190" />
+                            <DataGridTemplateColumn Header="ジャンル" SortMemberPath="Genre" Width="110">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Genre}" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                                <DataGridTemplateColumn.CellEditingTemplate>
+                                    <DataTemplate>
+                                        <ComboBox IsEditable="True" Text="{Binding Genre, UpdateSourceTrigger=LostFocus}"
+                                                  ItemsSource="{x:Static local:MainWindow.GenreSuggestions}" Loaded="GenreCombo_Loaded" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellEditingTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="年" Binding="{Binding Year}" SortMemberPath="YearNo" Width="54" />
+                            <DataGridTextColumn Header="曲数" Binding="{Binding TrackCount}" SortMemberPath="TrackCount" Width="48" />
+                            <DataGridTextColumn Header="枚数" Binding="{Binding DiscCount}" SortMemberPath="DiscCount" Width="48" />
+                            <DataGridCheckBoxColumn Header="コンピ" Binding="{Binding Compilation, UpdateSourceTrigger=PropertyChanged}" SortMemberPath="Compilation" Width="54" />
+                            <DataGridTextColumn Header="作曲者" Binding="{Binding Composer}" SortMemberPath="Composer" Width="120" />
+                            <DataGridTextColumn Header="コメント" Binding="{Binding Comment}" SortMemberPath="Comment" Width="120" />
+                            <DataGridTextColumn Header="読み (タイトル)" Binding="{Binding TitleSort}" SortMemberPath="TitleSort" Width="140" />
+                            <DataGridTextColumn Header="読み (アーティスト)" Binding="{Binding ArtistSort}" SortMemberPath="ArtistSort" Width="140" />
+                            <DataGridTextColumn Header="読み (アルバムアーティスト)" Binding="{Binding AlbumArtistSort}" SortMemberPath="AlbumArtistSort" Width="140" />
+                            <DataGridTextColumn Header="読み (アルバム)" Binding="{Binding AlbumSort}" SortMemberPath="AlbumSort" Width="140" />
+                            <DataGridTextColumn Header="形式" Binding="{Binding Format}" SortMemberPath="Format" Width="56" IsReadOnly="True" />
+                            <DataGridTextColumn Header="長さ" Binding="{Binding Duration}" SortMemberPath="Duration" Width="56" IsReadOnly="True" />
+                            <DataGridTextColumn Header="ビットレート" Binding="{Binding Bitrate}" SortMemberPath="Bitrate" Width="84" IsReadOnly="True" />
+                            <DataGridTextColumn Header="サイズ" Binding="{Binding Size}" SortMemberPath="Size" Width="76" IsReadOnly="True" />
+                            <DataGridTextColumn Header="タグ形式" Binding="{Binding TagFormats}" SortMemberPath="TagFormats" Width="90" IsReadOnly="True" />
+                            <DataGridTextColumn Header="ファイル名" Binding="{Binding FileName}" SortMemberPath="FileName" Width="200" IsReadOnly="True" />
+                            <DataGridTextColumn Header="フォルダ" Binding="{Binding Folder}" SortMemberPath="Folder" Width="220" IsReadOnly="True" />
+                            <DataGridTextColumn Header="要確認" Binding="{Binding Issues}" SortMemberPath="Issues" Width="260" IsReadOnly="True" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- 空のときの案内 -->
+                    <StackPanel x:Name="EmptyHint" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock Text="&#xE8D6;" Style="{StaticResource Glyph}" FontSize="40" HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                        <TextBlock Text="音源フォルダをここにドラッグ＆ドロップ" FontSize="15" Margin="0,10,0,4" HorizontalAlignment="Center" />
+                        <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Center" TextAlignment="Center"
+                                   Text="または「フォルダを開く」。MP3 / AAC(M4A) / ALAC / FLAC / WAV / AIFF / OGG / Opus / WMA / APE / WavPack / DSF に対応" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <GridSplitter Grid.Column="3" Width="6" HorizontalAlignment="Stretch" Background="Transparent" />
+
+            <!-- 右パネル: アートワーク + 詳細 -->
+            <ScrollViewer Grid.Column="4" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border x:Name="ArtCard" Style="{StaticResource Card}" Margin="0,0,0,8" AllowDrop="True" Drop="ArtCard_Drop" DragOver="ArtCard_DragOver">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <TextBlock Text="&#xEB9F;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                                <TextBlock Text="アートワーク" Style="{StaticResource SectionTitle}" />
+                            </StackPanel>
+                            <Border CornerRadius="6" ClipToBounds="True" Background="{DynamicResource SubtleFillColorSecondaryBrush}" Height="230">
+                                <Grid>
+                                    <Image x:Name="ArtImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    <TextBlock x:Name="ArtPlaceholder" Text="選択した曲のアートワーク&#x0a;画像をドロップして設定" TextAlignment="Center"
+                                               Style="{StaticResource Caption}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <TextBlock x:Name="ArtInfo" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                            <TextBlock x:Name="ArtIssues" FontSize="12" Foreground="#D08000" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            <UniformGrid Columns="2" Margin="0,8,0,0">
+                                <Button Margin="0,0,3,4" Padding="4,5" Click="ArtFromFile_Click" Content="画像ファイル..." ToolTip="画像ファイルを選んで、選択した曲に設定" />
+                                <Button Margin="3,0,0,4" Padding="4,5" Click="ArtPaste_Click" Content="貼り付け" ToolTip="クリップボードの画像を設定" />
+                                <Button Margin="0,0,3,4" Padding="4,5" Click="ArtworkSearch_Click" Content="ネットで探す..." />
+                                <Button Margin="3,0,0,4" Padding="4,5" Click="ArtOptimize_Click" Content="iPhone 向けに最適化" ToolTip="RGB・ベースライン JPEG・長辺を設定サイズ以下に変換し、画像を 1 枚 (表紙) にまとめる" />
+                                <Button Margin="0,0,3,0" Padding="4,5" Click="ArtExport_Click" Content="画像を保存..." ToolTip="アートワークを画像ファイルとして保存 (folder.jpg など)" />
+                                <Button Margin="3,0,0,0" Padding="4,5" Click="ArtRemove_Click" Content="削除" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                                <TextBlock Text="選択中" Style="{StaticResource SectionTitle}" />
+                                <TextBlock x:Name="SelCount" Style="{StaticResource Caption}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock x:Name="SelDetail" FontSize="12" TextWrapping="Wrap" />
+                            <TextBlock x:Name="SelIssues" FontSize="12" Foreground="#D08000" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <Button x:Name="BulkEditButton" Margin="0,8,0,0" Padding="4,5" HorizontalAlignment="Stretch" Click="BulkEdit_Click"
+                                    ToolTip="選択した曲のアーティスト・アルバム・ジャンルなどをまとめて変更 (Ctrl+E)">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE70F;" Style="{StaticResource Glyph}" Margin="0,0,6,0" />
+                                    <TextBlock Text="まとめて編集..." />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource Caption}" Margin="4,10,4,0" FontSize="11"
+                               Text="表の操作: セルを選んでそのまま入力 / F2 で編集、Enter で下へ。複数セルを選んで入力・貼り付けると一括で同じ値に。Excel からのコピー＆ペースト、Ctrl+D (フィルダウン)、Ctrl+Shift+N (連番)、Delete (クリア)、Ctrl+Z (元に戻す)、Ctrl+E (まとめて編集) が使えます。選んだセルを押したままドラッグすると、その曲のファイルをエクスプローラーやほかのアプリへドロップできます。左のツリーは Ctrl / Shift+クリックで複数選択して、右クリックで名前の変更・まとめができます。変更したセルは青く表示され、「保存」でファイルに書き込みます。" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- プレイヤー -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="10,6" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Padding="8,6" Margin="0,0,4,0" Focusable="False" Click="PlayerPrev_Click" ToolTip="前の曲 (一覧の並び順)">
+                        <TextBlock Text="&#xE892;" Style="{StaticResource Glyph}" />
+                    </Button>
+                    <Button x:Name="PlayButton" Padding="12,6" Margin="0,0,4,0" Focusable="False" Click="PlayerPlay_Click" Style="{DynamicResource AccentButtonStyle}"
+                            ToolTip="再生 / 一時停止 (Ctrl+Space)。曲を選んで ▶、または行の左端をダブルクリックでその曲を再生">
+                        <TextBlock x:Name="PlayGlyph" Text="&#xE768;" Style="{StaticResource Glyph}" />
+                    </Button>
+                    <Button Padding="8,6" Margin="0,0,4,0" Focusable="False" Click="PlayerStop_Click" ToolTip="停止">
+                        <TextBlock Text="&#xE71A;" Style="{StaticResource Glyph}" />
+                    </Button>
+                    <Button Padding="8,6" Margin="0,0,10,0" Focusable="False" Click="PlayerNext_Click" ToolTip="次の曲 (一覧の並び順)">
+                        <TextBlock Text="&#xE893;" Style="{StaticResource Glyph}" />
+                    </Button>
+                </StackPanel>
+                <Border Grid.Column="1" Width="40" Height="40" CornerRadius="4" ClipToBounds="True" Margin="0,0,10,0"
+                        Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+                    <Grid>
+                        <TextBlock Text="&#xE8D6;" Style="{StaticResource Glyph}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                        <Image x:Name="PlayerArt" Stretch="UniformToFill" />
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock x:Name="PlayerTitle" Text="再生していません" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                               MouseLeftButtonUp="PlayerTitle_Click" Cursor="Hand" ToolTip="クリックで一覧のこの曲へ移動" />
+                    <TextBlock x:Name="PlayerSub" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Grid Grid.Column="3" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="PlayerPos" Text="0:00" Style="{StaticResource Caption}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Right" />
+                    <Slider x:Name="SeekSlider" Grid.Column="1" Focusable="False" Minimum="0" Maximum="1" Margin="10,0" VerticalAlignment="Center" IsMoveToPointEnabled="True"
+                            Thumb.DragStarted="Seek_DragStarted" Thumb.DragCompleted="Seek_DragCompleted" PreviewMouseLeftButtonUp="Seek_MouseUp" />
+                    <TextBlock x:Name="PlayerLen" Grid.Column="2" Text="0:00" Style="{StaticResource Caption}" VerticalAlignment="Center" MinWidth="44" />
+                </Grid>
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <ToggleButton x:Name="AutoNextToggle" Padding="8,6" Focusable="False" Margin="0,0,10,0" IsChecked="True" ToolTip="連続再生 (終わったら一覧の次の曲へ)">
+                        <TextBlock Text="&#xE8EE;" Style="{StaticResource Glyph}" />
+                    </ToggleButton>
+                    <TextBlock Text="&#xE767;" Style="{StaticResource Glyph}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <Slider x:Name="VolumeSlider" Width="100" Focusable="False" Minimum="0" Maximum="100" Value="80" VerticalAlignment="Center"
+                            ValueChanged="Volume_Changed" ToolTip="音量" IsMoveToPointEnabled="True" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ステータスバー -->
+        <Grid Grid.Row="3" Margin="2,8,2,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="StatusText" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center" />
+            <StackPanel x:Name="BusyPanel" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed" Margin="12,0">
+                <ProgressBar x:Name="BusyBar" Width="200" Height="4" VerticalAlignment="Center" />
+                <Button Content="中止" Padding="10,1" Margin="10,0,0,0" FontSize="12" Click="CancelBusy_Click" />
+            </StackPanel>
+            <TextBlock x:Name="CountText" Grid.Column="2" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+        </Grid>
+    </Grid>
+</Window>

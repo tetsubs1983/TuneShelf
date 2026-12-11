@@ -1,0 +1,66 @@
+﻿<local:ToolWindow x:Class="TuneShelf.Gui.GatherWindow"
+        xmlns:local="clr-namespace:TuneShelf.Gui"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="残ったファイルを種類別にまとめる" Width="900" Height="620" MinWidth="640" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource ApplicationBackgroundBrush}">
+    <Grid Margin="16,12,16,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,10">
+            <TextBlock x:Name="IntroText" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <CheckBox x:Name="CkFolders" IsChecked="True" Margin="0,0,0,4"
+                      Content="音源以外 (Zip・Jpg・テキストなど) だけが残ったフォルダを整理する — 中のファイルを種類別のフォルダへ移し、元のフォルダは削除" />
+            <CheckBox x:Name="CkUntagged" IsChecked="True" Margin="0,0,0,4"
+                      Content="タグの無い曲・読めない曲 (Wav・Mp3 など) も拡張子のフォルダへまとめる" />
+            <CheckBox x:Name="CkRoot" IsChecked="True"
+                      Content="ライブラリ直下 (ルート) に置かれたファイルもまとめる — Zip・Jpg などは種類別のフォルダへ、タグのある曲は「親ジャンル\サブジャンル\アーティスト\アルバム」へ仕訳" />
+            <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap"
+                       Text="タグのある曲・曲が入っているアルバムのフォルダ・アルバムの中の付属ファイル (cover.jpg や Scans フォルダ) は動かしません。ファイル名には元の場所が分かるよう「アーティスト - アルバム - cover.jpg」のように元のフォルダ名を付けます。「整頓」→「前回の整頓を元に戻す」で取り消せます。" />
+        </StackPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Padding="0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="まとめ先 (種類別のフォルダ)" FontWeight="SemiBold" Margin="10,8,10,6" />
+                    <DataGrid x:Name="TypeGrid" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" BorderThickness="0"
+                              Background="Transparent" GridLinesVisibility="Horizontal" FontSize="12"
+                              HorizontalGridLinesBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="フォルダ" Binding="{Binding Folder}" Width="*" />
+                            <DataGridTextColumn Header="ファイル数" Binding="{Binding Count}" Width="Auto" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="移すファイル (元の場所 → まとめ先)" FontWeight="SemiBold" Margin="10,8,10,6" />
+                    <DataGrid x:Name="FileGrid" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" BorderThickness="0"
+                              Background="Transparent" GridLinesVisibility="Horizontal" FontSize="12" EnableRowVirtualization="True"
+                              HorizontalGridLinesBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="元の場所" Binding="{Binding From}" Width="*" />
+                            <DataGridTextColumn Header="まとめ先" Binding="{Binding To}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+        <Grid Grid.Row="2" Margin="0,10,0,0">
+            <TextBlock x:Name="StatusText" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,220,0" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="キャンセル" Padding="18,6" Margin="0,0,8,0" IsCancel="True" />
+                <Button x:Name="OkButton" Content="まとめる" Padding="22,6" Click="Ok_Click" IsEnabled="False" Style="{DynamicResource AccentButtonStyle}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</local:ToolWindow>
