@@ -12,6 +12,27 @@ var samplesOnly = args.Contains("--samples-only");
 int fails = 0;
 void Check(bool ok, string what) { Console.WriteLine($"{(ok ? "OK  " : "FAIL")} {what}"); if (!ok) fails++; }
 
+// 海外アーティストの本国表記: カタカナ名の判定
+Check(ITunes.LooksTransliterated("テイラー・スウィフト") && ITunes.LooksTransliterated("ﾀﾞﾌﾄ･ﾊﾟﾝｸ") && ITunes.LooksTransliterated("マルーン5"), "カタカナ名を判定");
+Check(!ITunes.LooksTransliterated("宇多田ヒカル") && !ITunes.LooksTransliterated("いきものがかり") && !ITunes.LooksTransliterated("Jamiroquai") && !ITunes.LooksTransliterated("ー・"), "漢字・ひらがな・英字の名前は対象外");
+if (args.Contains("--original-names"))
+{
+    // 日本のストアで取得して、海外のアーティストだけ本国の表記になるか (ネットに接続)
+    ITunes.OriginalNamesCachePath = null;
+    ITunes.OriginalNamesTrace = s => Console.WriteLine("    " + s);
+    foreach (var (artist, album) in new[] { ("Taylor Swift", "1989"), ("Daft Punk", "Discovery"), ("Edith Piaf", "Non, je ne regrette rien"), ("Jamiroquai", "Emergency on Planet Earth"),
+                                            ("Beyonce", "Lemonade"), ("宇多田ヒカル", "First Love"), ("サカナクション", "シンシロ"), ("Sakanaction", "834.194") })
+    {
+        var found = await ITunes.SearchAsync(artist, album, "JP", CancellationToken.None);
+        var c = found.FirstOrDefault();
+        if (c == null) { Console.WriteLine($"{artist} / {album}: 見つからない"); continue; }
+        var before = c.Artist;
+        await ITunes.FillDetailsAsync(c, "JP", CancellationToken.None, artist);
+        Console.WriteLine($"{artist} / {album}: {before} → {c.Artist} / {c.Title} / {string.Join(", ", c.Tracks.Take(3).Select(t => $"{t.Title} [{t.Artist}]"))}");
+    }
+    return fails;
+}
+
 if (Directory.Exists(dir)) Directory.Delete(dir, true);
 var messy = Path.Combine(dir, "messy");
 Directory.CreateDirectory(Path.Combine(messy, "dl", "sub"));

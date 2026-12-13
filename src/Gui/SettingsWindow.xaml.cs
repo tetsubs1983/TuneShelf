@@ -20,6 +20,7 @@ public partial class SettingsWindow : ToolWindow
         CkFolderImage.IsChecked = s.UseFolderImage;
         CountryBox.SelectedIndex = Math.Max(0, new[] { "JP", "US", "GB", "KR" }.ToList().IndexOf(s.ITunesCountry));
         GnudbBox.Text = s.GnudbUser;
+        CkOriginalNames.IsChecked = s.PreferOriginalNames;
         VariousBox.Text = s.VariousArtistsName;
     }
 
@@ -36,6 +37,7 @@ public partial class SettingsWindow : ToolWindow
         _s.UseFolderImage = CkFolderImage.IsChecked == true;
         _s.ITunesCountry = (CountryBox.SelectedItem as ComboBoxItem)?.Content as string ?? "JP";
         _s.GnudbUser = GnudbBox.Text.Trim();
+        _s.PreferOriginalNames = CkOriginalNames.IsChecked == true;
         _s.VariousArtistsName = VariousBox.Text.Trim() is { Length: > 0 } v ? v : "Various Artists";
         DialogResult = true;
     }

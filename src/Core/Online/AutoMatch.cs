@@ -63,7 +63,7 @@ public static class AutoMatch
         if (hasText && source is AutoSource.Auto or AutoSource.ITunes)
         {
             log?.Report("iTunes を検索中");
-            try { await TryList(await ITunes.SearchAsync(q.Artist, q.Album, country, ct), c => ITunes.FillDetailsAsync(c, country, ct), 3, together: ITunes.BatchLookups); }
+            try { await TryList(await ITunes.SearchAsync(q.Artist, q.Album, country, ct), c => ITunes.FillDetailsAsync(c, country, ct, q.Artist), 3, together: ITunes.BatchLookups); }
             catch (OperationCanceledException) { throw; }
             catch (Exception ex) { log?.Report("iTunes: " + ex.Message); }
             if (Good()) return await Finish();

@@ -7,7 +7,7 @@ namespace TuneShelf.Core.Online;
 /// <summary>共有 HttpClient とサービスごとのアクセス間隔制御。</summary>
 public static class Http
 {
-    public const string AppVersion = "0.26.0";
+    public const string AppVersion = "0.27.0";
     /// <summary>MusicBrainz の規約に従いアプリ名を名乗る (個人情報は含めない)。</summary>
     public static readonly string UserAgent = $"TuneShelf/{AppVersion} ( Windows desktop music tag editor )";
 

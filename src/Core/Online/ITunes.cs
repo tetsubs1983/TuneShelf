@@ -6,7 +6,7 @@ namespace TuneShelf.Core.Online;
 /// iTunes Search API。iPhone のミュージックと同じ Apple のカタログなので、
 /// 表記・ジャンル名・アートワークを Apple Music の表示に揃えたいときに最適。
 /// </summary>
-public static class ITunes
+public static partial class ITunes
 {
     private static Task Throttle(CancellationToken ct) => Http.ThrottleAsync("itunes", TimeSpan.FromMilliseconds(2000), ct); // 目安は 1 分 20 回程度まで
 
@@ -101,7 +101,8 @@ public static class ITunes
         }
     }
 
-    public static async Task FillDetailsAsync(ReleaseCandidate c, string country, CancellationToken ct)
+    /// <param name="queryArtist">検索に使ったアーティスト名 (手元のタグ)。海外のアーティストを本国の表記に直すときの手がかり。</param>
+    public static async Task FillDetailsAsync(ReleaseCandidate c, string country, CancellationToken ct, string? queryArtist = null)
     {
         var results = await LookupAsync(c.Id, country, Lang(country), songs: true, ct);
         var tracks = new List<ReleaseTrack>();
@@ -143,6 +144,9 @@ public static class ITunes
             c.TrackCount = c.Tracks.Count;
             c.DiscCount = c.Tracks.Max(t => t.Disc);
         }
+        try { await ApplyOriginalNamesAsync(c, country, queryArtist, ct); }
+        catch (OperationCanceledException) { throw; }
+        catch { /* 直せなければ日本のストアの表記のまま */ }
         c.Detailed = true;
     }
 

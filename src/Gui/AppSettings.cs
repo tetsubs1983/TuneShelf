@@ -21,6 +21,12 @@ public sealed class AppSettings
 
     // オンライン
     public string ITunesCountry { get; set; } = "JP";
+    /// <summary>日本のストアでも、海外のアーティストは本国の表記 (カタカナにしない) にする。</summary>
+    public bool PreferOriginalNames
+    {
+        get => TuneShelf.Core.Online.ITunes.PreferOriginalNames;
+        set => TuneShelf.Core.Online.ITunes.PreferOriginalNames = value;
+    }
     public string GnudbUser { get; set; } = "user";
     public string LookupSource { get; set; } = "iTunes";
 
@@ -133,6 +139,7 @@ public sealed class AppSettings
 
     public static AppSettings Load()
     {
+        TuneShelf.Core.Online.ITunes.OriginalNamesCachePath ??= Path.Combine(Dir, "artist-original-names.json");
         try
         {
             if (File.Exists(FilePath) && JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) is { } s)

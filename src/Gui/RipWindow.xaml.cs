@@ -363,7 +363,7 @@ public partial class RipWindow : ToolWindow
             {
                 switch (c.Source)
                 {
-                    case "iTunes": await ITunes.FillDetailsAsync(c, _settings.ITunesCountry, ct); break;
+                    case "iTunes": await ITunes.FillDetailsAsync(c, _settings.ITunesCountry, ct, AlbumArtistBox.Text.Trim()); break;
                     case "MusicBrainz": await MusicBrainz.FillDetailsAsync(c, ct); break;
                     case "gnudb": await Gnudb.FillDetailsAsync(c, ct); break;
                 }

@@ -153,7 +153,7 @@ public partial class LookupWindow : ToolWindow
             var ct = _cts?.Token ?? CancellationToken.None;
             switch (c.Source)
             {
-                case "iTunes": await ITunes.FillDetailsAsync(c, Country, ct); break;
+                case "iTunes": await ITunes.FillDetailsAsync(c, Country, ct, ArtistBox.Text.Trim()); break;
                 case "MusicBrainz": await MusicBrainz.FillDetailsAsync(c, ct); break;
                 case "gnudb": await Gnudb.FillDetailsAsync(c, ct); break;
             }

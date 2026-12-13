@@ -203,6 +203,28 @@ public static class MusicBrainz
         return "";
     }
 
+    /// <summary>
+    /// 名前 (または別名。カタカナ表記の別名も含む) が一致するアーティストの、正式な名前と国。
+    /// 一致する人がいない・同名で国の違う人がいる (どちらか決められない) ときは null。
+    /// </summary>
+    public static async Task<(string Name, string Country)?> ArtistIdentityAsync(string artist, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(artist)) return null;
+        await Throttle(ct);
+        using var doc = await Http.GetJsonAsync($"{Base}artist/?query={Uri.EscapeDataString($"artist:\"{Escape(artist)}\" OR alias:\"{Escape(artist)}\"")}&limit=15&fmt=json", ct);
+        var key = NameKey(artist);
+        var hits = doc.RootElement.Arr("artists").Items()
+            .Where(a => a.Int("score") >= 80 &&
+                        (NameKey(a.Str("name")) == key || NameKey(a.Str("sort-name")) == key || a.Arr("aliases").Items().Any(x => NameKey(x.Str("name")) == key)))
+            .Select(a => (Name: a.Str("name"), Country: CountryOf(a)))
+            .ToList();
+        if (hits.Count == 0) return null;
+        var countries = hits.Select(h => h.Country).Where(c => c != "").Distinct().ToList();
+        if (countries.Count != 1) return null;
+        // 国の分かる人を優先 (同じ国の同名が複数なら最初の人 = 検索の一致度が最も高い人)
+        return hits.First(h => h.Country == countries[0]);
+    }
+
     private static string CountryOf(JsonElement a)
     {
         var c = a.Str("country");

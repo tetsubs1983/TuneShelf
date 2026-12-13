@@ -66,6 +66,9 @@
                                 <ComboBoxItem Content="KR" />
                             </ComboBox>
                         </StackPanel>
+                        <CheckBox x:Name="CkOriginalNames" Content="海外のアーティストは本国の表記にする (日本のストアのカタカナ表記を使わない)" Margin="0,8,0,0" />
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0"
+                                   Text="日本のストア (JP) はテイラー・スウィフト、ダフト・パンクのように海外のアーティスト名をカタカナで返します。オンにすると MusicBrainz でアーティストの国を調べ、海外のアーティストなら本国のストアにある同じアルバムからアーティスト名・アルバム名・曲名を取り直します (Taylor Swift、Édith Piaf など)。日本のアーティストはそのままです。" />
                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                             <TextBlock Text="CDDB (gnudb) のユーザー名" VerticalAlignment="Center" Margin="0,0,10,0" />
                             <TextBox x:Name="GnudbBox" Width="240" />
